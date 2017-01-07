@@ -948,8 +948,7 @@ Take a look at the output file:
 
 ## Preparing and Generating a Trinotate Annotation Report
 
-Generating a Trinotate annotation report involves first loading all of our bioinformatics computational results into a Trinotate SQLite database. The Trinotate software provides a boilerplate SQLite database called 'Trinotate.sqlite' that comes pre-populated with a lot of generic data about SWISSPROT records and Pfam domains (and is a pretty large file consuming several GB).  Below, we'll populate this database with all of our bioinformatics computes and our expression data.  You'll find your 'Trinotate.sqlite' database in your Trinotate working directory for this workshop (ie. '/home/genomics/workshop_materials/transcriptomics/KrumlovTrinityWorkshopJan2017/Trinotate/Trinotate.sqlite').
-
+Generating a Trinotate annotation report involves first loading all of our bioinformatics computational results into a Trinotate SQLite database. The Trinotate software provides a boilerplate SQLite database called 'Trinotate.sqlite' that comes pre-populated with a lot of generic data about SWISSPROT records and Pfam domains (and is a pretty large file consuming several hundred MB).  Below, we'll populate this database with all of our bioinformatics computes and our expression data.  
 
 ### Preparing Trinotate (loading the database)
 
@@ -959,6 +958,13 @@ As a sanity check, be sure you're currently located in your 'Trinotate/' working
 .
 
     /home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2017/Trinotate
+
+
+Copy the provided Trinotate.sqlite boilerplate database into your Trinotate working directory like so:
+
+     %  cp ../../trinotate_databases/Trinotate.sqlite  Trinotate.sqlite
+
+
 
 Load your Trinotate.sqlite database with your Trinity transcripts and predicted protein sequences:
     
