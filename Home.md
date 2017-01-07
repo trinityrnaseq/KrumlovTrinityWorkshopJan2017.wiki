@@ -37,6 +37,10 @@ Also, some commands can be fairly long to type in, an so they'll be more easily 
 
 For viewing text files, we'll use the unix utilities 'head' (look at the top few lines), 'cat' (print the entire contents of the file), and 'less' (interactively page through the file), and for viewing PDF formatted files, we'll use the 'xpdf' viewer utility.
 
+Before we begin, let's slightly update our PATH setting to ensure certain Trinity-plugins will be found properly.
+
+    %   export PATH=$TRINITY_HOME/trinity-plugins/BIN/:${PATH}
+
 
 ### Data Content:
 
