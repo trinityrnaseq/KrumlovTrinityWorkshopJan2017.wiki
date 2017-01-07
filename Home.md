@@ -140,40 +140,40 @@ Capture some basic statistics about the Trinity assembly:
 which should generate data like so.  Note your numbers may vary slightly, as the assembly results are not deterministic.
 
     ################################
-    ## Counts of transcripts, etc. 
+    ## Counts of transcripts, etc.
     ################################
-    Total trinity 'genes':	695
-    Total trinity transcripts:	695
-    Percent GC: 44.43
+    Total trinity 'genes':	683
+    Total trinity transcripts:	687
+    Percent GC: 44.39
 
     ########################################
     Stats based on ALL transcript contigs:
     ########################################
 
-	Contig N10: 656
-	Contig N20: 511
-	Contig N30: 420
-	Contig N40: 337
-	Contig N50: 284
+	Contig N10: 742
+	Contig N20: 525
+	Contig N30: 423
+	Contig N40: 346
+	Contig N50: 300
 
-	Median contig length: 214
-	Average contig: 274.44
-	Total assembled bases: 190738
+	Median contig length: 216
+	Average contig: 279.85
+	Total assembled bases: 192257
 
 
     #####################################################
     ## Stats based on ONLY LONGEST ISOFORM per 'GENE':
     #####################################################
 
-	Contig N10: 656
-	Contig N20: 511
+	Contig N10: 728
+	Contig N20: 524
 	Contig N30: 420
-	Contig N40: 337
-	Contig N50: 284
+	Contig N40: 343
+	Contig N50: 296
 
-	Median contig length: 214
-	Average contig: 274.44
-	Total assembled bases: 190738
+	Median contig length: 215
+	Average contig: 278.14
+	Total assembled bases: 189969
 
 
 The total number of reconstructed transcripts should match up identically to what we counted earlier with our simple 'grep | wc' command.  The total number of 'genes' is also reported - and simply involves counting up the number of unique transcript identifier prefixes (without the _i isoform numbers).  When the 'gene' and 'transcript' identifiers differ, it's due to transcripts being reported as alternative isoforms for the same gene.  In our tiny example data set, we unfortunately do not reconstruct any alternative isoforms, and note that alternative splicing in this yeast species may be fairly rare. Tackling an insect or mammal transcriptome would be expected to yeild many alternative isoforms.
