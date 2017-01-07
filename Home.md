@@ -16,7 +16,7 @@ The workshop materials here expect that you have a minimal familiarity with UNIX
 
 After launching and connecting to your running instance of the AMI, change your working directory to the base directory of these workshop materials.  We'll get there by moving down three directories:
 
-        %  cd workshop_data
+        %  cd workshop_materials
 
         %  cd transcriptomics
 
