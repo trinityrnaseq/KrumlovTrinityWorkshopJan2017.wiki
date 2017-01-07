@@ -10,7 +10,7 @@ The following details the steps involved in:
 *   Examining functional enrichments for DE transcripts using GOseq
 *   Interactively Exploring annotations and expression data via TrinotateWeb
 
-All required software and data are provided pre-installed on the Amazon EC2 AMI 'ami-2f6f3445'. Be sure to have a running instance on at least an m3.large instance type, so we'll have adequate computational resources allocated in addition to reasonable response times over the network.
+All required software and data are provided pre-installed on the Amazon EC2 AMI 'XXXXXXXXX'. Be sure to have a running instance on at least an m3.large instance type, so we'll have adequate computational resources allocated in addition to reasonable response times over the network.
 
 The workshop materials here expect that you have a minimal familiarity with UNIX.
 
@@ -20,11 +20,11 @@ After launching and connecting to your running instance of the AMI, change your 
 
         %  cd transcriptomics
 
-        %  cd KrumlovTrinityWorkshopJan2016
+        %  cd KrumlovTrinityWorkshopJan2017
 
->Yes, you could have just 'cd workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016', but here we're taking the slower scenic route. Feel free to look around and run 'ls' to see what other files or directories are there along the way and get a feel for where you are in the file system - which is particularly useful if you're new to unix.
+>Yes, you could have just 'cd workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2017', but here we're taking the slower scenic route. Feel free to look around and run 'ls' to see what other files or directories are there along the way and get a feel for where you are in the file system - which is particularly useful if you're new to unix.
 
-This 'KrumlovTrinityWorkshopJan2016' will be the base working directory for all the exercises below. We'll create other subdirectories here and move back and forth to our various workspaces that we generate along the way.
+This 'KrumlovTrinityWorkshopJan2017' will be the base working directory for all the exercises below. We'll create other subdirectories here and move back and forth to our various workspaces that we generate along the way.
 
 
 ## Before We Begin
@@ -36,20 +36,6 @@ Below, we refer to '%' as the terminal command prompt, and we use environmental 
 Also, some commands can be fairly long to type in, an so they'll be more easily displayed in this document, we separate parts of the command with '\' characters and put the rest of the command on the following line.  Similarly in unix you can type '\[return]' and you can continue to type in the rest of the command on the new line in the terminal.
 
 For viewing text files, we'll use the unix utilities 'head' (look at the top few lines), 'cat' (print the entire contents of the file), and 'less' (interactively page through the file), and for viewing PDF formatted files, we'll use the 'xpdf' viewer utility.
-
-
-### Last minute updates to the workshop materials:
-
-Because the workshop materials have been tweaked ever so slightly after we had built the final AMI, we'll need to update the materials in this workshop data space to capture the latest content.
-
-To update, run the following two commands:
-
-    % rm data/mini_sprot.pep
-
-    % git pull
-
-
-Assuming no fatal errors occurred, you should now be ready for running the exercises below.
 
 
 ### Data Content:
@@ -208,38 +194,41 @@ We now move into the section containing more meaningful metrics for evaluating y
 
 #### Representation of reads
 
-A high quality transcriptome assembly is expected to have strong representation of the reads input to the assembler.  By aligning the RNA-Seq reads back to the transcriptome assembly, we can quantify read representation.  In Trinity, we have a script that will align each of the fastq files of the paired read set to the assembly separately, and then link up the pairs. This way, we can count the number of reads that are found as properly paired alignments in addition to those that align to separate contigs (improperly paired), in addition to those cases where only one of the paired reads (the left or the right read of the pair) aligns to a contig.  Run the following, which wraps the Bowtie software to do the read alignments:
+A high quality transcriptome assembly is expected to have strong representation of the reads input to the assembler.  By aligning the RNA-Seq reads back to the transcriptome assembly, we can quantify read representation. Use the Bowtie2 aligner to align the reads to the Trinity assembly, and in doing so, take notice of the read representation statistics reported by the bowtie2 aligner.
+
+First build a bowtie2 index for the Trinity assembly, required before running the alignment:
+
+    %  bowtie2-build trinity_out_dir/Trinity.fasta trinity_out_dir/Trinity.fasta
 
 
-    %  $TRINITY_HOME/util/bowtie_PE_separate_then_join.pl \
-          --target trinity_out_dir/Trinity.fasta \
-          --seqType fq \
-          --left data/wt_SRR1582651_1.fastq \
-          --right data/wt_SRR1582651_2.fastq \
-          --aligner bowtie -- -p 2 --all --best --strata -m 300
+Now, align the reads to the assembly:
 
+    %   bowtie2 --local --no-unal -x trinity_out_dir/Trinity.fasta \
+          -q -1 data/wt_SRR1582651_1.fastq -2 data/wt_SRR1582651_2.fastq \
+          | samtools view -Sb - | samtools sort -o - - > bowtie2.nameSorted.bam
 
-The output files will exist in a bowtie_out/ subdirectory.  You can look at the list of files generated like so:
-
-    %  ls -ltr bowtie_out/
-
-Among the outputs, you should find a name-sorted bam file (where aligned reads are sorted by their name, instead of by their coordinate) called 'bowtie_out/bowtie_out.nameSorted.bam'.  Using this file and another script in the Trinity software suite, we can count the number of reads that correspond to the different alignment categories:
-
-    %  $TRINITY_HOME/util/SAM_nameSorted_to_uniq_count_stats.pl \
-           bowtie_out/bowtie_out.nameSorted.bam
 
 .
 
-    #read_type	count	pct
-    improper_pairs	3552	50.40
-    proper_pairs	2580	36.61
-    right_only	527	7.48
-    left_only	388	5.51
-    
-    Total aligned reads: 7047
+    [bam_header_read] EOF marker is absent. The input is probably truncated.
+    [samopen] SAM header is present: 686 sequences.
+    10000 reads; of these:
+      10000 (100.00%) were paired; of these:
+        6922 (69.22%) aligned concordantly 0 times
+        2922 (29.22%) aligned concordantly exactly 1 time
+         156 (1.56%) aligned concordantly >1 times
+        ----
+        6922 pairs aligned concordantly 0 times; of these:
+          191 (2.76%) aligned discordantly 1 time
+        ----
+        6731 pairs aligned 0 times concordantly or discordantly; of these:
+          13462 mates make up the pairs; of these:
+          12476 (92.68%) aligned 0 times
+          752 (5.59%) aligned exactly 1 time
+          234 (1.74%) aligned >1 times
+    37.62% overall alignment rate
 
-Generally, in a high quality assembly, you would expect to see at least ~70% and at least ~70% of the reads to exist as proper pairs. Our tiny read set used here in this workshop does not provide us with a high quality assembly, as only 36% of aligned reads are mapped as proper pairs, and half of aligned reads (50%) are found as 'improper_pairs', indicating that both paired reads align to the assembly, but they align to different transcript contigs - which is usually the sign of a fractured assembly. In this case, deeper sequencing and assembly of more reads would be expected to lead to major improvements here.
-
+Generally, in a high quality assembly, you would expect to see at least ~70% and at least ~70% of the reads to exist as proper pairs. Our tiny read set used here in this workshop does not provide us with a high quality assembly, as only ~30% of aligned reads are mapped as proper pairs - which is usually the sign of a fractured assembly. In this case, deeper sequencing and assembly of more reads would be expected to lead to major improvements here.
 
 #### Assess number of full-length coding transcripts
 
@@ -260,19 +249,18 @@ The above blastx command will have generated an output file 'blastx.outfmt6', st
 .
 
     #hit_pct_cov_bin  count_in_bin  >bin_below
-    100               77            77
-    90                18            95
-    80                12            107
-    70                17            124
-    60                16            140
-    50                24            164
-    40                34            198
-    30                43            241
-    20                64            305
-    10                24            329
+    100     78      78
+    90      18      96
+    80      11      107
+    70      19      126
+    60      15      141
+    50      24      165
+    40      33      198
+    30      40      238
+    20      62      300
+    10      24      324
 
-
-The above table lists bins of percent length coverage of the best matching protein sequence along with counts of proteins found within that bin.  For example, 77 proteins are matched by more than 90% of their length up to 100% of their length.  There are 18 matched by more than 80% and up to 90% of their length.  The third column provides a running total, indicating that 95 transcripts match more than 80% of their length, and 107 transcripts match more than 70% of their length, etc.
+The above table lists bins of percent length coverage of the best matching protein sequence along with counts of proteins found within that bin.  For example, 78 proteins are matched by more than 90% of their length up to 100% of their length.  There are 18 matched by more than 80% and up to 90% of their length.  The third column provides a running total, indicating that 96 transcripts match more than 80% of their length, and 107 transcripts match more than 70% of their length, etc.
 
 The count of full-length transcripts is going to be dependent on how good the assembly is in addition to the depth of sequencing, but should saturate at higher levels of sequencing.  Performing this full-length transcript analysis using assemblies at different read depths and plotting the number of full-length transcripts as a function of sequencing depth will give you an idea of whether or not you've sequenced deeply enough or you should consider doing more RNA-Seq to capture more transcripts and obtain a better (more complete) assembly.
 
@@ -797,7 +785,7 @@ Be sure you're in your base working directory:
 
 .
    
-    /home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016
+    /home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2017
 
 
 Now, run the DE analysis at the gene level like so:
@@ -954,25 +942,9 @@ Take a look at the output file:
 >How many of your proteins are predicted to encode signal peptides?
 
 
-To predict transmembrane domain predictions, run tmhmm like so:
-
-    % tmhmm --short < Trinity.fasta.transdecoder.pep > tmhmm.out
-
-Take a look at the output:
-
-    % less tmhmm.out
-
-.
-
-    TRINITY_DN56_c0_g1_i1|m.126     len=303 ExpAA=126.72    First60=16.21   PredHel=6       Topology=o44-66i100-119o129-148i155-177o187-209i222-241o
-    TRINITY_DN56_c0_g2_i1|m.127     len=262 ExpAA=126.02    First60=23.86   PredHel=6       Topology=o5-24i59-78o88-107i114-136o146-168i181-200o
-
-
-Those entries that have results contain output like so 'Topology=o5-24i59-78o88-107i114-136o146-168i181-200o' are the predicted transmembrane proteins. The number of helices in the transmembrane domain is listed under PredHel=(number) and the topology indicates the region within the protein sequence that spans the membrane from (i) inside to (o) outside the cell.
-
 ## Preparing and Generating a Trinotate Annotation Report
 
-Generating a Trinotate annotation report involves first loading all of our bioinformatics computational results into a Trinotate SQLite database. The Trinotate software provides a boilerplate SQLite database called 'Trinotate.sqlite' that comes pre-populated with a lot of generic data about SWISSPROT records and Pfam domains (and is a pretty large file consuming several GB).  Below, we'll populate this database with all of our bioinformatics computes and our expression data.  You'll find your 'Trinotate.sqlite' database in your base working directory for this workshop (ie. '/..../KrumlovTrinityWorkshopJan2016/Trinotate.sqlite').
+Generating a Trinotate annotation report involves first loading all of our bioinformatics computational results into a Trinotate SQLite database. The Trinotate software provides a boilerplate SQLite database called 'Trinotate.sqlite' that comes pre-populated with a lot of generic data about SWISSPROT records and Pfam domains (and is a pretty large file consuming several GB).  Below, we'll populate this database with all of our bioinformatics computes and our expression data.  You'll find your 'Trinotate.sqlite' database in your Trinotate working directory for this workshop (ie. '/home/genomics/workshop_materials/transcriptomics/KrumlovTrinityWorkshopJan2017/Trinotate/Trinotate.sqlite').
 
 
 ### Preparing Trinotate (loading the database)
@@ -982,28 +954,26 @@ As a sanity check, be sure you're currently located in your 'Trinotate/' working
     % pwd
 .
 
-    /home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016/Trinotate
+    /home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2017/Trinotate
 
 Load your Trinotate.sqlite database with your Trinity transcripts and predicted protein sequences:
     
-    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite init \
+    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite init \
          --gene_trans_map ../trinity_out_dir/Trinity.fasta.gene_trans_map \
          --transcript_fasta ../trinity_out_dir/Trinity.fasta \
          --transdecoder_pep Trinity.fasta.transdecoder.pep
 
 Load in the various outputs generated earlier:
 
-    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite \
+    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite \
            LOAD_swissprot_blastx swissprot.blastx.outfmt6
 
-    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite \
+    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite \
            LOAD_swissprot_blastp swissprot.blastp.outfmt6
 
-    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite LOAD_pfam TrinotatePFAM.out
+    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_pfam TrinotatePFAM.out
 
-    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite LOAD_tmhmm tmhmm.out
-
-    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite LOAD_signalp signalp.out
+    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_signalp signalp.out
 
 ### Generate the Trinotate Annotation Report
 
@@ -1035,81 +1005,6 @@ Let's use the annotation attributes for the transcripts here as 'names' for the 
 Nothing exciting to see in running the above command, but know that it's helpful for later on.
 
 
-## GOseq to Compute Functional Enrichment of Gene Ontology Categories
-
-Notice that the report above contains Gene Ontology identifiers mapped to transcripts. These are derived from SWISSPROT records of matching proteins as well as assigned according to Pfam domain content.  The Gene Ontology structured classifications will allow us to explore whether we have statistically significant functional enrichment based on gene sets - such as for those genes that were identified to be differentially expressed.
-
-Generate a listing of all GO identifiers assigned to each transcript like so:
-
-    % $TRINOTATE_HOME/util/extract_GO_assignments_from_Trinotate_xls.pl \
-           --Trinotate_xls Trinotate.xls -T -I > Trinotate.xls.gene_ontology
-
->If you see warning messages 'cannot parse parent info', simply ignore them.
-
-and take a look at the output file:
-
-    % less Trinotate.xls.gene_ontology
-
-.
-
-    TRINITY_DN101_c0_g1_i1  GO:0003674,GO:0003824,GO:0005488,GO:0005506,GO:0005575,GO:0005759,GO:0005829,GO:0006810,GO:0006950,GO:0006979,GO:0008150,GO:0008941,GO:0009636,GO:0009987,GO:0015669,GO:0015671,GO:0016491,GO:0016661,GO:0016662,GO:0016705,GO:0016708,GO:0016966,GO:0019825,GO:0020037,GO:0031974,GO:0033554,GO:0034599,GO:0042221,GO:0043167,GO:0043169,GO:0043233,GO:0044422,GO:0044424,GO:0044429,GO:0044444,GO:0044446,GO:0044464,GO:0044699,GO:0044765,GO:0046872,GO:0046906,GO:0046914,GO:0050896,GO:0051179,GO:0051213,GO:0051234,GO:0051716,GO:0070013,GO:0070887,GO:0097159,GO:1901363,GO:1902578
-    TRINITY_DN102_c0_g1_i1  GO:0002181,GO:0003674,GO:0003735,GO:0005198,GO:0005575,GO:0005840,GO:0006412,GO:0008150,GO:0008152,GO:0009058,GO:0009059,GO:0009987,GO:0015934,GO:0019538,GO:0022625,GO:0030529,GO:0032991,GO:0034645,GO:0043170,GO:0043226,GO:0043228,GO:0043229,GO:0043232,GO:0044237,GO:0044238,GO:0044249,GO:0044260,GO:0044267,GO:0044391,GO:0044422,GO:0044424,GO:0044444,GO:0044445,GO:0044446,GO:0044464,GO:0071704,GO:1901576
-    TRINITY_DN103_c0_g1_i1  GO:0003674,GO:0003824,GO:0004130,GO:0004601,GO:0005488,GO:0005575,GO:0005759,GO:0005829,GO:0006950,GO:0006979,GO:0008150,GO:0016209,GO:0016491,GO:0016684,GO:0020037,GO:0031974,GO:0043167,GO:0043169,GO:0043233,GO:0044422,GO:0044424,GO:0044429,GO:0044444,GO:0044446,GO:0044464,GO:0046872,GO:0046906,GO:0050896,GO:0070013,GO:0097159,GO:1901363
-    ...
-
-
-Now that we have our list of transcript-to-GO assignment mappings, let's go back to the edgeR directory and explore functional enrichments of our DE transcripts:
-
-
-    % cd ../edgeR_trans
-
-We'll use the GOseq software to test for GO enrichment.  One of the key merits of GOseq is that it takes into account biases in transcript feature lengths according to functional categories (some functional categories have many long or short proteins, which biases their representation as detected in DE data).  Generate a file containing the lengths of each of our assembled transcripts like so:
-
-    % $TRINITY_HOME/util/misc/fasta_seq_length.pl \
-         ../trinity_out_dir/Trinity.fasta > Trinity.seqLengths
-
-Take a glance at the file we just generated:
-
-    % less Trinity.seqLengths
-
-.
-
-    fasta_entry             length
-    TRINITY_DN144_c0_g1_i1  199
-    TRINITY_DN179_c0_g1_i1  169
-    TRINITY_DN159_c0_g1_i1  524
-    TRINITY_DN153_c0_g1_i1  182
-    TRINITY_DN130_c0_g1_i1  254
-
-
-Now, run GOseq on our subset of transcripts that were identified as significantly DE given our earlier chosen thresholds.  We'll start with the subset of transcripts that were identified as significantly upregulated under the GSNO treatment:
-
-    %  $TRINITY_HOME/Analysis/DifferentialExpression/run_GOseq.pl \
-          --genes_single_factor Trinity_trans.counts.matrix.GSNO_vs_WT.edgeR.DE_results.P1e-3_C2.GSNO-UP.subset \
-          --GO_assignments ../Trinotate/Trinotate.xls.gene_ontology \
-          --lengths Trinity.seqLengths
-
-This will generate two output files, one containing GO categories enriched among that set of DE transcripts (*.GSNO-UP.subset.GOseq.enriched), and another containing GO categores that are depleted (*.GSNO-UP.subset.GOseq.depleted).
-
-Examine the contents of these files using 'less'.  
-
->Note, the small number of reads we are using for the assembly and DE analysis is going to hinder our sensitivity for detection of DE transcripts and this will funnel into a lack of sensitivity in picking up functional category enrichments.  We do identify functional category enrichments here, but the most informative findings would require assembling the original millions of RNA-Seq reads to find them.
-
-You can run the same GOseq functional enrichment analysis on those transcripts that were found significantly upregulated under the rich media growth conditions.
-
-    %  $TRINITY_HOME/Analysis/DifferentialExpression/run_GOseq.pl \
-          --genes_single_factor Trinity_trans.counts.matrix.GSNO_vs_WT.edgeR.DE_results.P1e-3_C2.WT-UP.subset \
-          --GO_assignments ../Trinotate/Trinotate.xls.gene_ontology \
-          --lengths Trinity.seqLengths
-
-
-See which files were just generated as a result:
-
-    % ls -ltr
-
-and view each to see if there's anything interesting.  Remember the caveat mentioned above about not being well powered in having used our small example set of reads.
-
-
 ## Interactively Explore Expression and Annotations in TrinotateWeb
 
 Earlier, we generated large sets of tab-delimited files containg lots of data - annotations for transcripts, matrices of expression values, lists of differentially expressed transcripts, etc.  We also generated a number of plots in PDF format.  These are all useful, but they're not interactive and it's often difficult and cumbersome to extract information of interest during a study.  We're developing TrinotateWeb as a web-based interactive system to solve some of these challenges.  TrinotateWeb provides heatmaps and various plots of expression data, and includes search functions to quickly access information of interest.  Below, we will populate some of the additional information that we need into our Trinotate database, and then run TrinotateWeb and start exploring our data in a web browser.
@@ -1123,7 +1018,7 @@ Let's change our working directory back to the Trinotate/ workspace:
 Now, load in the transcript expression data stored in the matrices we built earlier:
 
     %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl \
-            --sqlite ../Trinotate.sqlite \
+            --sqlite .Trinotate.sqlite \
             --transcript_mode \
             --samples_file ../samples.txt \
             --count_matrix ../Trinity_trans.counts.matrix \
@@ -1132,7 +1027,7 @@ Now, load in the transcript expression data stored in the matrices we built earl
 Import the DE results from our edgeR_trans/ directory:
 
     %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl \
-           --sqlite ../Trinotate.sqlite \
+           --sqlite Trinotate.sqlite \
            --transcript_mode \
            --samples_file ../samples.txt \
            --DE_dir ../edgeR_trans
@@ -1140,7 +1035,7 @@ Import the DE results from our edgeR_trans/ directory:
 and Import the clusters of transcripts we extracted earlier based on having similar expression profiles across samples:
 
     %  $TRINOTATE_HOME/util/transcript_expression/import_transcript_clusters.pl \
-           --sqlite ../Trinotate.sqlite \
+           --sqlite Trinotate.sqlite \
            --group_name DE_all_vs_all \
            --analysis_name diffExpr.P1e-3_C2.matrix.RData.clusters_fixed_P_60 \
             ../edgeR/diffExpr.P1e-3_C2.matrix.RData.clusters_fixed_P_60/*matrix
@@ -1150,7 +1045,7 @@ and Import the clusters of transcripts we extracted earlier based on having simi
 And now we'll do the same for our gene-level expression and DE results:
 
     %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl \
-            --sqlite ../Trinotate.sqlite \
+            --sqlite Trinotate.sqlite \
             --component_mode \
             --samples_file ../samples.txt \
             --count_matrix ../Trinity_genes.counts.matrix \
@@ -1158,12 +1053,12 @@ And now we'll do the same for our gene-level expression and DE results:
 
 
     %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl \
-           --sqlite ../Trinotate.sqlite \
+           --sqlite Trinotate.sqlite \
            --component_mode \
            --samples_file ../samples.txt \
            --DE_dir ../edgeR_gene
 
->Note, in the above gene-loading commands, the term 'component' is used. 'Component' is just another word for 'gene' in the realm of Trinty.
+>Note, in the above gene-loading commands, the term 'component' is used. 'Component' is just another word for 'gene' in the realm of Trinity.
 
 
 At this point, the Trinotate database should be fully populated and ready to be used by TrinotateWeb.
@@ -1179,13 +1074,13 @@ Now, visit the following URL in Google Chrome: <http://localhost:3000/cgi-bin/in
 
 You should see a web form like so:
 
-<img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/TrinotateWeb_entrypoint.png" width=450 />
+<img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2017/images/TrinotateWeb_entrypoint.png" width=450 />
 
-In the text box, put the path to your Trinotate.sqlite database, as shown above ("/home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016/Trinotate.sqlite").  Click 'Submit'.
+In the text box, put the path to your Trinotate.sqlite database, as shown above ("/home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2017/Trinotate.sqlite").  Click 'Submit'.
 
 You should now have TrinotateWeb running and serving the content in your Trinotate database:
 
-<img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/TrinotateWeb_homepage.png" width=450 />
+<img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2017/images/TrinotateWeb_homepage.png" width=450 />
 
 Take some time to click the various tabs and explore what's available.
 
