@@ -1088,7 +1088,7 @@ Now, visit the following URL in Google Chrome: <http://localhost:3000/cgi-bin/in
 
 You should see a web form like so:
 
-<img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2017/images/TrinotateWeb_entrypoint.png" width=450 />
+<img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2017/images/TrinotateWeb_entrypoint2017.png" width=450 />
 
 In the text box, put the path to your Trinotate.sqlite database, as shown above ("/home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2017/Trinotate.sqlite").  Click 'Submit'.
 
