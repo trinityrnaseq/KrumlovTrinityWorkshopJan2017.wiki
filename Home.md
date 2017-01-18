@@ -22,7 +22,7 @@ After launching and connecting to your running instance of the AMI, change your 
 
         %  cd KrumlovTrinityWorkshopJan2017
 
->Yes, you could have just 'cd workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2017', but here we're taking the slower scenic route. Feel free to look around and run 'ls' to see what other files or directories are there along the way and get a feel for where you are in the file system - which is particularly useful if you're new to unix.
+>Yes, you could have just 'cd workshop_materials/transcriptomics/KrumlovTrinityWorkshopJan2017', but here we're taking the slower scenic route. Feel free to look around and run 'ls' to see what other files or directories are there along the way and get a feel for where you are in the file system - which is particularly useful if you're new to unix.
 
 This 'KrumlovTrinityWorkshopJan2017' will be the base working directory for all the exercises below. We'll create other subdirectories here and move back and forth to our various workspaces that we generate along the way.
 
@@ -489,7 +489,7 @@ It's useful to perform certain downstream analyses, such as differential express
 
 The above RSEM quantitation generated 'gene' expression estimates in addition to the 'isoform' estimates.  The 'gene' estimates are in output files named '*.genes.results' instead of the '*.isoforms.results', and the output formats are similar.
 
-You should now be in the '/home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2017' directory. (You can verify this with the 'pwd' command).
+You should now be in the '/home/genomics/workshop_materials/transcriptomics/KrumlovTrinityWorkshopJan2017' directory. (You can verify this with the 'pwd' command).
 
 Build a 'gene' expression count matrix and TMM-normalized expression matrix like so:
 
@@ -789,7 +789,7 @@ Be sure you're in your base working directory:
 
 .
    
-    /home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2017
+    /home/genomics/workshop_materials/transcriptomics/KrumlovTrinityWorkshopJan2017
 
 
 Now, run the DE analysis at the gene level like so:
@@ -818,7 +818,7 @@ Again, let's make sure that we're back in our primary working directory called '
 
 .
 
-    /home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2017
+    /home/genomics/workshop_materials/transcriptomics/KrumlovTrinityWorkshopJan2017
 
 If you're not in the above directory, then relocate yourself to it.
 
@@ -957,7 +957,7 @@ As a sanity check, be sure you're currently located in your 'Trinotate/' working
     % pwd
 .
 
-    /home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2017/Trinotate
+    /home/genomics/workshop_materials/transcriptomics/KrumlovTrinityWorkshopJan2017/Trinotate
 
 
 Copy the provided Trinotate.sqlite boilerplate database into your Trinotate working directory like so:
@@ -1090,7 +1090,7 @@ You should see a web form like so:
 
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2017/images/TrinotateWeb_entrypoint2017.png" width=450 />
 
-In the text box, put the path to your Trinotate.sqlite database, as shown above ("/home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2017/Trinotate/Trinotate.sqlite").  Click 'Submit'.
+In the text box, put the path to your Trinotate.sqlite database, as shown above ("/home/genomics/workshop_materials/transcriptomics/KrumlovTrinityWorkshopJan2017/Trinotate/Trinotate.sqlite").  Click 'Submit'.
 
 You should now have TrinotateWeb running and serving the content in your Trinotate database:
 
